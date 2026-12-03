@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сложение столбиком в разных системах счисления</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 28px 16px 48px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f2f4f8;
+    color: #1f2430;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 650;
+    text-align: center;
+    margin: 0 0 26px;
+  }
+
+  .tasks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .task {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px 22px 16px;
+    box-shadow: 0 3px 14px rgba(20, 30, 60, .08);
+  }
+
+  .task h2 {
+    margin: 0 0 16px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+
+  /* ---------- столбик ---------- */
+  .calc {
+    display: inline-block;
+    font-family: "Consolas", "SF Mono", "Courier New", monospace;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  .row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .cell {
+    width: 1.7em;
+    text-align: center;
+  }
+
+  .cell.sign { color: #9aa1ae; }
+
+  .line {
+    height: 2px;
+    background: #2b3040;
+    border-radius: 1px;
+    margin: 6px 0;
+  }
+
+  .cell.answer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .digit {
+    width: 1.6em;
+    height: 1.6em;
+    padding: 0;
+    font-family: inherit;
+    font-size: 20px;
+    text-align: center;
+    color: #1f2430;
+    background: #fff;
+    border: 1.5px solid #c3c8d4;
+    border-radius: 7px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+
+  .digit:focus {
+    border-color: #3b6ef5;
+    box-shadow: 0 0 0 3px rgba(59, 110, 245, .18);
+  }
+
+  .digit.wrong {
+    border-color: #e02424;
+    background: #fff5f5;
+  }
+
+  .digit:disabled {
+    color: #15803d;
+    border-color: #86d3a3;
+    background: #f2fbf5;
+  }
+
+  .hint {
+    height: 15px;
+    line-height: 15px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e02424;
+  }
+
+  /* ---------- кнопки ---------- */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background .15s, opacity .15s;
+  }
+
+  .btn.check { background: #3b6ef5; color: #fff; }
+  .btn.check:hover:not(:disabled) { background: #2e5ad6; }
+
+  .btn.check:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #3b6ef5;
+  }
+
+  .btn.again { background: #eceef4; color: #38404f; }
+  .btn.again:hover { background: #dde1ea; }
+
+  .result {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .result.ok { color: #15803d; }
+</style>
+</head>
+<body>
+
+<h1>Сложение столбиком</h1>
+<div class="tasks" id="tasks"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const DIGITS = '0123456789ABCDEF';
+  const val = ch => DIGITS.indexOf(ch);
+  const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  const CONFIGS = [
+    { base: 2,  minLen: 4, maxLen: 7, title: 'Двоичная система' },
+    { base: 8,  minLen: 3, maxLen: 5, title: 'Восьмеричная система' },
+    { base: 16, minLen: 2, maxLen: 4, title: 'Шестнадцатеричная система' }
+  ];
+
+  /* ---------- генерация ---------- */
+
+  function genNumber(base, minLen, maxLen) {
+    const len = rnd(minLen, maxLen);
+    let s = '';
+    for (let i = 0; i < len; i++) {
+      s += DIGITS[i === 0 ? rnd(1, base - 1) : rnd(0, base - 1)];
+    }
+    return s;
+  }
+
+  function digitsOf(str) {
+    return str.split('').reverse().map(val);
+  }
+
+  function addInBase(a, b, base) {
+    const A = digitsOf(a), B = digitsOf(b);
+    const n = Math.max(A.length, B.length);
+    let carry = 0;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const s = (A[i] || 0) + (B[i] || 0) + carry;
+      out.push(s % base);
+      carry = Math.floor(s / base);
+    }
+    while (carry > 0) {
+      out.push(carry % base);
+      carry = Math.floor(carry / base);
+    }
+    return out.reverse().map(d => DIGITS[d]).join('');
+  }
+
+  function hasCarry(a, b, base) {
+    const A = digitsOf(a), B = digitsOf(b);
+    const n = Math.max(A.length, B.length);
+    let carry = 0;
+    for (let i = 0; i < n; i++) {
+      const s = (A[i] || 0) + (B[i] || 0) + carry;
+      carry = Math.floor(s / base);
+      if (carry > 0) return true;
+    }
+    return false;
+  }
+
+  function makeExample(base, minLen, maxLen) {
+    let a, b, tries = 0;
+    do {
+      a = genNumber(base, minLen, maxLen);
+      b = genNumber(base, minLen, maxLen);
+    } while (!hasCarry(a, b, base) && ++tries < 60);
+    return { a: a, b: b, sum: addInBase(a, b, base) };
+  }
+
+  /* ---------- построение разметки ---------- */
+
+  function makeCell(text, cls) {
+    const d = document.createElement('div');
+    d.className = 'cell' + (cls ? ' ' + cls : '');
+    d.textContent = text;
+    return d;
+  }
+
+  function numberRow(str, total, sign) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.appendChild(makeCell(sign, 'sign'));
+    for (let i = 0; i < total - str.length; i++) row.appendChild(makeCell(''));
+    for (const ch of str) row.appendChild(makeCell(ch));
+    return row;
+  }
+
+  function renderTask(cfg, root) {
+    root.innerHTML = '';
+
+    const title = document.createElement('h2');
+    title.textContent = cfg.title;
+    root.appendChild(title);
+
+    const ex = makeExample(cfg.base, cfg.minLen, cfg.maxLen);
+    const total = Math.max(ex.a.length, ex.b.length, ex.sum.length);
+
+    /* --- сам столбик --- */
+    const calc = document.createElement('div');
+    calc.className = 'calc';
+    calc.appendChild(numberRow(ex.a, total, ''));
+    calc.appendChild(numberRow(ex.b, total, '+'));
+
+    const line = document.createElement('div');
+    line.className = 'line';
+    calc.appendChild(line);
+
+    const ansRow = document.createElement('div');
+    ansRow.className = 'row';
+    ansRow.appendChild(makeCell('', 'sign'));
+    for (let i = 0; i < total - ex.sum.length; i++) ansRow.appendChild(makeCell(''));
+
+    const inputs = [];
+
+    for (const ch of ex.sum) {
+      const cell = document.createElement('div');
+      cell.className = 'cell answer';
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'digit';
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      inp.dataset.correct = ch;
+
+      const hint = document.createElement('div');
+      hint.className = 'hint';
+
+      cell.appendChild(inp);
+      cell.appendChild(hint);
+      ansRow.appendChild(cell);
+      inputs.push(inp);
+    }
+
+    calc.appendChild(ansRow);
+    root.appendChild(calc);
+
+    /* --- кнопки --- */
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.className = 'btn check';
+    checkBtn.textContent = 'Проверить';
+
+    const againBtn = document.createElement('button');
+    againBtn.type = 'button';
+    againBtn.className = 'btn again';
+    againBtn.textContent = 'Повторить';
+
+    const result = document.createElement('span');
+    result.className = 'result';
+
+    actions.appendChild(checkBtn);
+    actions.appendChild(againBtn);
+    actions.appendChild(result);
+    root.appendChild(actions);
+
+    /* --- проверка --- */
+    function check() {
+      let allOk = true;
+
+      inputs.forEach(inp => {
+        const hint = inp.nextElementSibling;
+        if (inp.value.toUpperCase() === inp.dataset.correct) {
+          inp.classList.remove('wrong');
+          hint.textContent = '';
+        } else {
+          inp.classList.add('wrong');
+          hint.textContent = inp.dataset.correct;   // правильная цифра красным
+          allOk = false;
+        }
+      });
+
+      if (allOk) {
+        result.textContent = 'Верно';
+        result.classList.add('ok');
+        inputs.forEach(i => { i.disabled = true; });
+        againBtn.remove();          // решено верно — «Повторить» больше не нужна
+      } else {
+        // Неправильный ответ — «Проверить» становится неактивной
+        checkBtn.disabled = true;
+      }
+    }
+
+    checkBtn.addEventListener('click', check);
+
+    // «Повторить» создаёт новый пример и снова активирует «Проверить»
+    againBtn.addEventListener('click', () => renderTask(cfg, root));
+
+    /* --- ввод цифр --- */
+    inputs.forEach((inp, idx) => {
+      inp.addEventListener('input', () => {
+        const filtered = inp.value
+          .toUpperCase()
+          .split('')
+          .filter(c => { const d = val(c); return d >= 0 && d < cfg.base; })
+          .join('');
+
+        inp.value = filtered.slice(-1);
+        inp.classList.remove('wrong');
+        inp.nextElementSibling.textContent = '';
+
+        // Переход к предыдущему (левому) полю после ввода цифры
+        if (inp.value && idx > 0) {
+          inputs[idx - 1].focus();
+        }
+      });
+
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!checkBtn.disabled) check();
+        } else if (e.key === 'Backspace' && !inp.value) {
+          // В пустом поле Backspace переводит к следующему (правому) полю
+          if (idx < inputs.length - 1) {
+            inputs[idx + 1].focus();
+          }
+        }
+      });
+    });
+  }
+
+  /* ---------- запуск ---------- */
+  const container = document.getElementById('tasks');
+
+  CONFIGS.forEach(cfg => {
+    const card = document.createElement('div');
+    card.className = 'task';
+    container.appendChild(card);
+    renderTask(cfg, card);
+  });
+})();
+</script>
+</body>
+</html>
