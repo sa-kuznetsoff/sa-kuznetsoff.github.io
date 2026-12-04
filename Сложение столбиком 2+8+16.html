@@ -225,7 +225,6 @@
     } while (!hasCarry(a, b, base) && ++tries < 60);
     return { a: a, b: b, sum: addInBase(a, b, base) };
   }
-
  
   function makeCell(text, cls) {
     const d = document.createElement('div');
@@ -312,8 +311,7 @@
     actions.appendChild(againBtn);
     actions.appendChild(result);
     root.appendChild(actions);
-
-    /* --- проверка --- */
+    
     function check() {
       let allOk = true;
 
