@@ -175,9 +175,7 @@
     { base: 8,  minLen: 3, maxLen: 5, title: 'Восьмеричная система' },
     { base: 16, minLen: 2, maxLen: 4, title: 'Шестнадцатеричная система' }
   ];
-
-  /* ---------- генерация ---------- */
-
+ 
   function genNumber(base, minLen, maxLen) {
     const len = rnd(minLen, maxLen);
     let s = '';
@@ -229,8 +227,7 @@
     return { a: a, b: b, sum: addInBase(a, b, base) };
   }
 
-  /* ---------- построение разметки ---------- */
-
+ 
   function makeCell(text, cls) {
     const d = document.createElement('div');
     d.className = 'cell' + (cls ? ' ' + cls : '');
@@ -257,7 +254,6 @@
     const ex = makeExample(cfg.base, cfg.minLen, cfg.maxLen);
     const total = Math.max(ex.a.length, ex.b.length, ex.sum.length);
 
-    /* --- сам столбик --- */
     const calc = document.createElement('div');
     calc.className = 'calc';
     calc.appendChild(numberRow(ex.a, total, ''));
@@ -297,7 +293,6 @@
     calc.appendChild(ansRow);
     root.appendChild(calc);
 
-    /* --- кнопки --- */
     const actions = document.createElement('div');
     actions.className = 'actions';
 
@@ -330,7 +325,7 @@
           hint.textContent = '';
         } else {
           inp.classList.add('wrong');
-          hint.textContent = inp.dataset.correct;   // правильная цифра красным
+          hint.textContent = inp.dataset.correct;   
           allOk = false;
         }
       });
@@ -339,19 +334,17 @@
         result.textContent = 'Верно';
         result.classList.add('ok');
         inputs.forEach(i => { i.disabled = true; });
-        againBtn.remove();          // решено верно — «Повторить» больше не нужна
+        againBtn.remove();         
       } else {
-        // Неправильный ответ — «Проверить» становится неактивной
+        
         checkBtn.disabled = true;
       }
     }
 
     checkBtn.addEventListener('click', check);
 
-    // «Повторить» создаёт новый пример и снова активирует «Проверить»
     againBtn.addEventListener('click', () => renderTask(cfg, root));
-
-    /* --- ввод цифр --- */
+   
     inputs.forEach((inp, idx) => {
       inp.addEventListener('input', () => {
         const filtered = inp.value
@@ -364,7 +357,6 @@
         inp.classList.remove('wrong');
         inp.nextElementSibling.textContent = '';
 
-        // Переход к предыдущему (левому) полю после ввода цифры
         if (inp.value && idx > 0) {
           inputs[idx - 1].focus();
         }
@@ -384,7 +376,6 @@
     });
   }
 
-  /* ---------- запуск ---------- */
   const container = document.getElementById('tasks');
 
   CONFIGS.forEach(cfg => {
