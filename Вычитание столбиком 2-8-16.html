@@ -45,8 +45,7 @@
     text-transform: uppercase;
     color: #6b7280;
   }
-
-  /* ---------- столбик ---------- */
+  
   .calc {
     display: inline-block;
     font-family: "Consolas", "SF Mono", "Courier New", monospace;
@@ -117,8 +116,7 @@
     font-weight: 700;
     color: #e02424;
   }
-
-  /* ---------- кнопки ---------- */
+ 
   .actions {
     display: flex;
     align-items: center;
@@ -175,9 +173,7 @@
     { base: 8,  minLen: 3, maxLen: 5, title: 'Восьмеричная система' },
     { base: 16, minLen: 2, maxLen: 4, title: 'Шестнадцатеричная система' }
   ];
-
-  /* ---------- генерация ---------- */
-
+ 
   function genNumber(base, minLen, maxLen) {
     const len = rnd(minLen, maxLen);
     let s = '';
@@ -195,8 +191,7 @@
       aVal = parseInt(a, base);
       bVal = parseInt(b, base);
     } while (aVal === bVal);
-
-    // Из большего вычитаем меньшее
+   
     if (aVal < bVal) {
       [a, b] = [b, a];
       [aVal, bVal] = [bVal, aVal];
@@ -206,8 +201,6 @@
     const diffStr = diffVal.toString(base).toUpperCase();
     return { a, b, diff: diffStr };
   }
-
-  /* ---------- построение разметки ---------- */
 
   function makeCell(text, cls) {
     const d = document.createElement('div');
@@ -234,8 +227,7 @@
 
     const ex = makeSubtractionExample(cfg.base, cfg.minLen, cfg.maxLen);
     const total = Math.max(ex.a.length, ex.b.length, ex.diff.length);
-
-    /* --- столбик --- */
+   
     const calc = document.createElement('div');
     calc.className = 'calc';
     calc.appendChild(numberRow(ex.a, total, ''));
@@ -274,8 +266,7 @@
 
     calc.appendChild(ansRow);
     root.appendChild(calc);
-
-    /* --- кнопки --- */
+   
     const actions = document.createElement('div');
     actions.className = 'actions';
 
@@ -296,8 +287,7 @@
     actions.appendChild(againBtn);
     actions.appendChild(result);
     root.appendChild(actions);
-
-    /* --- проверка --- */
+    
     function check() {
       let allOk = true;
 
@@ -308,7 +298,7 @@
           hint.textContent = '';
         } else {
           inp.classList.add('wrong');
-          hint.textContent = inp.dataset.correct;   // правильная цифра красным
+          hint.textContent = inp.dataset.correct;   
           allOk = false;
         }
       });
@@ -317,19 +307,17 @@
         result.textContent = 'Верно';
         result.classList.add('ok');
         inputs.forEach(i => { i.disabled = true; });
-        againBtn.remove();          // решено верно — «Повторить» больше не нужна
+        againBtn.remove();          
       } else {
-        // Неправильный ответ — «Проверить» становится неактивной
+        
         checkBtn.disabled = true;
       }
     }
 
     checkBtn.addEventListener('click', check);
-
-    // «Повторить» создаёт новый пример и снова активирует «Проверить»
+    
     againBtn.addEventListener('click', () => renderTask(cfg, root));
-
-    /* --- ввод цифр --- */
+    
     inputs.forEach((inp, idx) => {
       inp.addEventListener('input', () => {
         const filtered = inp.value
@@ -341,8 +329,7 @@
         inp.value = filtered.slice(-1);
         inp.classList.remove('wrong');
         inp.nextElementSibling.textContent = '';
-
-        // Переход к предыдущему (левому) полю после ввода цифры
+       
         if (inp.value && idx > 0) {
           inputs[idx - 1].focus();
         }
@@ -353,7 +340,7 @@
           e.preventDefault();
           if (!checkBtn.disabled) check();
         } else if (e.key === 'Backspace' && !inp.value) {
-          // В пустом поле Backspace переводит к следующему (правому) полю
+         
           if (idx < inputs.length - 1) {
             inputs[idx + 1].focus();
           }
@@ -361,8 +348,7 @@
       });
     });
   }
-
-  /* ---------- запуск ---------- */
+ 
   const container = document.getElementById('tasks');
 
   CONFIGS.forEach(cfg => {
