@@ -117,8 +117,7 @@
     font-weight: 700;
     color: #e02424;
   }
-
-  /* ---------- кнопки ---------- */
+ 
   .actions {
     display: flex;
     align-items: center;
@@ -367,7 +366,6 @@
           e.preventDefault();
           if (!checkBtn.disabled) check();
         } else if (e.key === 'Backspace' && !inp.value) {
-          // В пустом поле Backspace переводит к следующему (правому) полю
           if (idx < inputs.length - 1) {
             inputs[idx + 1].focus();
           }
