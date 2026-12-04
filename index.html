@@ -1,8 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Раскрывающийся список</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .list {
+            list-style: none;
+        }
+
+        .list-item {
+            margin-bottom: 15px;
+        }
+
+        .list-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .list-header:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .arrow {
+            transition: transform 0.3s ease;
+            font-size: 14px;
+        }
+
+        .list-header.active .arrow {
+            transform: rotate(90deg);
+        }
+
+        .sublist {
+            list-style: none;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            margin-top: 10px;
+            margin-left: 20px;
+        }
+
+        .sublist.active {
+            max-height: 500px;
+        }
+
+        .sublist-item {
+            margin-bottom: 8px;
+        }
+
+        .sublist-link {
+            display: block;
+            padding: 12px 20px;
+            background: #f8f9fa;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            border-left: 3px solid #667eea;
+        }
+
+        .sublist-link:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(10px);
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+        }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <h1>Учебные материалы</h1>
+        
+        <!-- 
+        КАК ДОБАВИТЬ НОВЫЙ ПУНКТ:
+        
+        1. Скопируйте блок <li class="list-item">...</li>
+        2. Измените текст в <div class="list-header">
+        3. Добавьте нужное количество подпунктов в <ul class="sublist">
+        4. Укажите ссылки в href="#" для каждого подпункта
+        -->
+        
+        <ul class="list">
+            <li class="list-item">
+                <div class="list-header">
+                    <span>Арифметические операции с числами в различных системах счисления</span>
+                    <span class="arrow">▶</span>
+                </div>
+                <ul class="sublist">
+                    <li class="sublist-item">
+                        <a href="Сложение столбиком 2+8+16.html" class="sublist-link">Сложение</a>
+                    </li>
+                    <li class="sublist-item">
+                        <a href="Вычитание столбиком 2-8-16.html" class="sublist-link">Вычитание</a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
 
-  <a href="Сложение столбиком 2+8+16.html">1. Сложение</a>
-  <br>
-  <a href="Вычитание столбиком 2-8-16.html">2. Вычитание</a>
+    <script>
+        // Получаем все заголовки списков
+        const headers = document.querySelectorAll('.list-header');
+        
+        // Добавляем обработчик клика для каждого заголовка
+        headers.forEach(header => {
+            header.addEventListener('click', function() {
+                // Переключаем класс active для заголовка
+                this.classList.toggle('active');
+                
+                // Находим соответствующий подсписок
+                const sublist = this.nextElementSibling;
+                
+                // Переключаем класс active для подсписка
+                sublist.classList.toggle('active');
+            });
+        });
+    </script>
 </body>
+</html>
