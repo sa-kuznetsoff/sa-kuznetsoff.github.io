@@ -113,15 +113,7 @@
     <div class="container">
         <h1>Выберите задание из списка</h1>
         
-        <!-- 
-        КАК ДОБАВИТЬ НОВЫЙ ПУНКТ:
-        
-        1. Скопируйте блок <li class="list-item">...</li>
-        2. Измените текст в <div class="list-header">
-        3. Добавьте нужное количество подпунктов в <ul class="sublist">
-        4. Укажите ссылки в href="#" для каждого подпункта
-        -->
-        
+          
         <ul class="list">
             <li class="list-item">
                 <div class="list-header">
@@ -141,19 +133,16 @@
     </div>
 
     <script>
-        // Получаем все заголовки списков
-        const headers = document.querySelectorAll('.list-header');
         
-        // Добавляем обработчик клика для каждого заголовка
+        const headers = document.querySelectorAll('.list-header');
+                
         headers.forEach(header => {
             header.addEventListener('click', function() {
                 // Переключаем класс active для заголовка
                 this.classList.toggle('active');
-                
-                // Находим соответствующий подсписок
+                          
                 const sublist = this.nextElementSibling;
-                
-                // Переключаем класс active для подсписка
+                              
                 sublist.classList.toggle('active');
             });
         });
