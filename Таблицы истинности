@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Тренажер таблиц истинности (ВПР 8 класс)</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #f5f5f5;
+  }
+  h1 { text-align: center; color: #333; font-size: 24px; }
+  .instructions {
+    background: #fff;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid #4a90e2;
+  }
+  .instructions ol { margin: 8px 0 0 0; padding-left: 20px; }
+  .expression-container {
+    background: #fff;
+    padding: 25px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .expression {
+    display: inline-flex;
+    gap: 4px;
+    align-items: flex-end;
+    font-size: 28px;
+  }
+  .token {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .token input {
+    width: 36px;
+    text-align: center;
+    font-size: 15px;
+    margin-bottom: 6px;
+    padding: 3px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+  }
+  .token .sym {
+    padding: 6px 10px;
+    background: #e8f0fe;
+    border-radius: 4px;
+    min-width: 36px;
+    text-align: center;
+  }
+  .token.var .sym {
+    background: #fff3e0;
+    font-weight: bold;
+    color: #b26a00;
+  }
+  .token.paren .sym {
+    background: #f0f0f0;
+    font-weight: bold;
+    color: #555;
+    min-width: 24px;
+    padding: 6px 4px;
+  }
+  .table-wrap {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  table {
+    border-collapse: collapse;
+    margin: 0 auto;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+    min-width: 50px;
+  }
+  th {
+    background: #e8f0fe;
+    font-weight: bold;
+  }
+  td input {
+    width: 46px;
+    text-align: center;
+    border: 1px solid #ccc;
+    padding: 5px;
+    font-size: 16px;
+    border-radius: 3px;
+  }
+  td.var-cell {
+    background: #fff3e0;
+    font-weight: bold;
+    color: #b26a00;
+    font-size: 16px;
+  }
+  .error {
+    background: #ffebee !important;
+    border-color: #d32f2f !important;
+    color: #b71c1c !important;
+  }
+  .correct {
+    background: #e8f5e9 !important;
+    border-color: #388e3c !important;
+    color: #1b5e20 !important;
+  }
+  .buttons {
+    text-align: center;
+    margin-top: 20px;
+  }
+  button {
+    padding: 11px 28px;
+    font-size: 16px;
+    margin: 0 8px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); }
+  #check { background: #4a90e2; color: white; }
+  #check:disabled { background: #aaa; cursor: not-allowed; }
+  #new-task { background: #43a047; color: white; }
+  .message {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 16px;
+    min-height: 24px;
+    font-weight: bold;
+  }
+  .message.error { color: #d32f2f; }
+  .message.success { color: #388e3c; }
+</style>
+</head>
+<body>
+  <h1>Тренажер таблиц истинности (2 переменные)</h1>
+
+  <div class="instructions">
+    <p><strong>Задание:</strong></p>
+    <ol>
+      <li>Расставьте порядок выполнения операций, вписав цифры <em>над</em> знаками операций (1 — первая выполняемая операция и т.д.). <strong>Номера не должны повторяться.</strong></li>
+      <li>В таблице истинности столбцы уже подписаны номерами операций в порядке их выполнения. Заполните значения всех столбцов (0 или 1).</li>
+      <li>Нажмите «Готово» для проверки.</li>
+    </ol>
+    <p style="margin-top:8px;color:#555;font-size:14px;">
+      💡 Подсказка: для быстрого заполнения используйте <kbd>Tab</kbd> или <kbd>Enter</kbd> (фокус идёт по столбцам сверху вниз).<br>
+    </p>
+  </div>
+
+  <div class="expression-container">
+    <div class="expression" id="expression"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="truth-table"></table>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <div class="buttons">
+    <button id="check">Готово</button>
+    <button id="new-task">Новое задание</button>
+  </div>
+
+<script>
+// ========== Набор выражений ==========
+const expressions = [
+  "¬A∨B",
+  "A∧¬B",
+  "¬(A∧B)",
+  "¬A∧¬B",
+  "A∨¬B",
+  "¬(A∨B)",
+  "(A∧B)∨¬A",
+  "¬A∨¬B",
+  "(¬A∧B)∨A",
+  "¬(A∨¬B)",
+  "(A∨B)∧¬A",
+  "A∧(¬A∨B)",
+  "¬A∧(A∨B)",
+  "(A∧¬B)∨B",
+  "¬(A∧¬B)",
+  "(A∨¬B)∧A",
+  "A∧¬(A∨B)",
+  "¬A∨¬(A∧B)",
+  "¬(¬A∧¬B)",
+  "¬(A∧B)∧¬A",
+  "A∨¬(A∧¬B)",
+  "(A∧B)∨(¬A∧B)",
+  "¬(A∨B)∨A",
+  "A∧(B∨¬A)"
+];
+
+// ========== Парсер ==========
+function parse(expr) {
+  const s = expr.replace(/\s/g, '');
+  let pos = 0;
+  const peek = () => s[pos];
+  const consume = () => s[pos++];
+
+  function parseE() {
+    let left = parseT();
+    while (pos < s.length && peek() === '∨') {
+      consume();
+      left = { type: 'op', op: '∨', left, right: parseT() };
+    }
+    return left;
+  }
+  function parseT() {
+    let left = parseF();
+    while (pos < s.length && peek() === '∧') {
+      consume();
+      left = { type: 'op', op: '∧', left, right: parseF() };
+    }
+    return left;
+  }
+  function parseF() {
+    if (pos < s.length && peek() === '¬') {
+      consume();
+      return { type: 'op', op: '¬', operand: parseF() };
+    }
+    if (pos < s.length && peek() === '(') {
+      consume();
+      const e = parseE();
+      if (peek() !== ')') throw new Error('Ожидалась )');
+      consume();
+      e.parenthesized = true;
+      return e;
+    }
+    const v = consume();
+    if (!'AB'.includes(v)) throw new Error('Ожидалась переменная A или B');
+    return { type: 'var', name: v };
+  }
+  return parseE();
+}
+
+// ========== Присвоение ID операциям (в порядке in-order обхода) ==========
+function assignIds(tree) {
+  let id = 1;
+  function visit(node) {
+    if (node.type === 'op') {
+      if (node.op === '¬') {
+        node.id = id++;
+        visit(node.operand);
+      } else {
+        visit(node.left);
+        node.id = id++;
+        visit(node.right);
+      }
+    }
+  }
+  visit(tree);
+}
+
+// ========== ПРАВИЛЬНЫЙ алгоритм: постфиксный обход дерева ==========
+// Порядок выполнения = постфиксный обход (post-order): сначала потомки, потом родитель.
+// Это автоматически учитывает приоритеты и скобки.
+function computeExecutionOrder(tree) {
+  const ops = [];
+  
+  function postOrder(node) {
+    if (node.type === 'var') return;
+    if (node.op === '¬') {
+      postOrder(node.operand);
+    } else {
+      postOrder(node.left);
+      postOrder(node.right);
+    }
+    ops.push(node);
+  }
+  
+  postOrder(tree);
+  
+  for (let i = 0; i < ops.length; i++) {
+    ops[i].order = i + 1;
+  }
+  
+  return ops; // операции в порядке выполнения (1, 2, 3...)
+}
+
+// ========== Токены для отображения (с учётом скобок) ==========
+function displayTokens(tree) {
+  const tokens = [];
+  function visit(node) {
+    if (node.parenthesized) {
+      tokens.push({ type: 'paren', sym: '(' });
+    }
+    if (node.type === 'var') {
+      tokens.push({ type: 'var', sym: node.name });
+    } else if (node.op === '¬') {
+      tokens.push({ type: 'op', sym: '¬', id: node.id });
+      visit(node.operand);
+    } else {
+      visit(node.left);
+      tokens.push({ type: 'op', sym: node.op, id: node.id });
+      visit(node.right);
+    }
+    if (node.parenthesized) {
+      tokens.push({ type: 'paren', sym: ')' });
+    }
+  }
+  visit(tree);
+  return tokens;
+}
+
+// ========== Получение операций в in-order порядке (для проверки и горячих клавиш) ==========
+function getOpsInOrder(tree) {
+  const ops = [];
+  function visit(node) {
+    if (node.type === 'op') {
+      if (node.op === '¬') {
+        ops.push(node);
+        visit(node.operand);
+      } else {
+        visit(node.left);
+        ops.push(node);
+        visit(node.right);
+      }
+    }
+  }
+  visit(tree);
+  return ops;
+}
+
+// ========== Вычисление значения узла ==========
+function evalNode(node, a, b) {
+  if (node.type === 'var') {
+    return node.name === 'A' ? a : b;
+  }
+  if (node.op === '¬') return evalNode(node.operand, a, b) ? 0 : 1;
+  if (node.op === '∧') return evalNode(node.left, a, b) & evalNode(node.right, a, b);
+  if (node.op === '∨') return evalNode(node.left, a, b) | evalNode(node.right, a, b);
+}
+
+// ========== Состояние ==========
+let currentTree = null;
+let currentOps = null; // in-order для проверки
+let checked = false;
+let lastExprIndex = -1;
+
+// ========== Рендер выражения ==========
+function renderExpression(tokens, opsCount) {
+  const container = document.getElementById('expression');
+  container.innerHTML = '';
+  let tabIdx = 1;
+  for (const t of tokens) {
+    const div = document.createElement('div');
+    div.className = 'token ' + t.type;
+
+    if (t.type === 'op') {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'numeric';
+      input.maxLength = 1;
+      input.className = 'op-order';
+      input.dataset.opId = t.id;
+      input.dataset.maxOrder = opsCount;
+      input.tabIndex = tabIdx++;
+      div.appendChild(input);
+    } else {
+      const spacer = document.createElement('div');
+      spacer.style.height = '28px';
+      div.appendChild(spacer);
+    }
+
+    const sym = document.createElement('div');
+    sym.className = 'sym';
+    sym.textContent = t.sym;
+    div.appendChild(sym);
+    container.appendChild(div);
+  }
+  return tabIdx;
+}
+
+// ========== Рендер таблицы ==========
+function renderTable(opsSorted, startTabIdx) {
+  const table = document.getElementById('truth-table');
+  table.innerHTML = '';
+  let tabIdx = startTabIdx;
+
+  const thead = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+
+  for (const v of ['A', 'B']) {
+    const th = document.createElement('th');
+    th.textContent = v;
+    headerRow.appendChild(th);
+  }
+  for (const op of opsSorted) {
+    const th = document.createElement('th');
+    th.textContent = op.order;
+    th.title = 'Операция №' + op.order;
+    headerRow.appendChild(th);
+  }
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  const colCells = opsSorted.map(() => []);
+
+  for (let a = 0; a <= 1; a++) {
+    for (let b = 0; b <= 1; b++) {
+      const tr = document.createElement('tr');
+      tr.dataset.a = a;
+      tr.dataset.b = b;
+
+      for (const v of [a, b]) {
+        const td = document.createElement('td');
+        td.className = 'var-cell';
+        td.textContent = v;
+        tr.appendChild(td);
+      }
+
+      for (let i = 0; i < opsSorted.length; i++) {
+        const op = opsSorted[i];
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'numeric';
+        input.maxLength = 1;
+        input.className = 'cell';
+        input.dataset.order = op.order;
+        td.appendChild(input);
+        tr.appendChild(td);
+        colCells[i].push(input);
+      }
+      tbody.appendChild(tr);
+    }
+  }
+  table.appendChild(tbody);
+
+  for (let i = 0; i < colCells.length; i++) {
+    for (const inp of colCells[i]) {
+      inp.tabIndex = tabIdx++;
+    }
+  }
+}
+
+// ========== Валидация ввода ==========
+function attachInputValidation() {
+  document.querySelectorAll('input.op-order').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const max = parseInt(inp.dataset.maxOrder);
+      inp.value = inp.value.replace(/[^0-9]/g, '');
+      if (inp.value.length > 1) inp.value = inp.value.slice(-1);
+      if (inp.value !== '' && parseInt(inp.value) > max) inp.value = '';
+    });
+  });
+
+  document.querySelectorAll('input.cell').forEach(inp => {
+    inp.addEventListener('input', () => {
+      inp.value = inp.value.replace(/[^01]/g, '');
+      if (inp.value.length > 1) inp.value = inp.value.slice(-1);
+    });
+  });
+}
+
+// ========== Переход по Enter ==========
+function attachEnterNavigation() {
+  document.querySelectorAll('input.op-order, input.cell').forEach(inp => {
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const nextTab = inp.tabIndex + 1;
+        const next = document.querySelector(`input[tabindex="${nextTab}"]`);
+        if (next) {
+          next.focus();
+          next.select();
+        }
+      }
+    });
+  });
+}
+
+// ========== Горячая клавиша Ctrl+Shift+Z ==========
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    if (currentOps && !checked) {
+      for (const op of currentOps) {
+        const inp = document.querySelector(`input.op-order[data-op-id="${op.id}"]`);
+        if (inp) {
+          inp.value = op.order;
+          inp.classList.remove('error', 'correct');
+        }
+      }
+    }
+  }
+});
+
+// ========== Новое задание ==========
+function newTask() {
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * expressions.length);
+  } while (idx === lastExprIndex && expressions.length > 1);
+  lastExprIndex = idx;
+
+  const tree = parse(expressions[idx]);
+  assignIds(tree);
+  
+  // Операции в порядке выполнения (post-order) — для таблицы
+  const opsForTable = computeExecutionOrder(tree);
+  
+  // Операции в in-order порядке — для проверки и горячих клавиш
+  const opsInOrder = getOpsInOrder(tree);
+  
+  const tokens = displayTokens(tree);
+
+  currentTree = tree;
+  currentOps = opsInOrder;
+  checked = false;
+
+  const nextTab = renderExpression(tokens, opsForTable.length);
+  renderTable(opsForTable, nextTab);
+
+  attachInputValidation();
+  attachEnterNavigation();
+
+  document.getElementById('check').disabled = false;
+  document.getElementById('message').textContent = '';
+  document.getElementById('message').className = 'message';
+}
+
+// ========== Проверка ==========
+function check() {
+  if (checked) return;
+
+  document.querySelectorAll('.error, .correct').forEach(el => {
+    el.classList.remove('error', 'correct');
+  });
+
+  let hasEmpty = false;
+  document.querySelectorAll('input.op-order, input.cell').forEach(inp => {
+    if (inp.value.trim() === '') {
+      inp.classList.add('error');
+      hasEmpty = true;
+    }
+  });
+
+  if (hasEmpty) {
+    showMessage('Заполните все поля!', 'error');
+    return;
+  }
+
+  let hasError = false;
+
+  // Проверка уникальности номеров
+  const orderInputs = document.querySelectorAll('input.op-order');
+  const usedOrders = new Set();
+  let hasDuplicates = false;
+  for (const inp of orderInputs) {
+    const val = inp.value;
+    if (usedOrders.has(val)) {
+      inp.classList.add('error');
+      hasDuplicates = true;
+    } else {
+      usedOrders.add(val);
+    }
+  }
+  if (hasDuplicates) {
+    hasError = true;
+  }
+
+  // Проверка порядка действий (ищем по data-op-id)
+  for (const op of currentOps) {
+    const inp = document.querySelector(`input.op-order[data-op-id="${op.id}"]`);
+    const userVal = parseInt(inp.value);
+    if (userVal !== op.order) {
+      inp.classList.add('error');
+      hasError = true;
+    } else if (!inp.classList.contains('error')) {
+      inp.classList.add('correct');
+    }
+  }
+
+  // Проверка значений в ячейках (ищем по data-order)
+  const rows = document.querySelectorAll('#truth-table tbody tr');
+  for (const tr of rows) {
+    const a = parseInt(tr.dataset.a);
+    const b = parseInt(tr.dataset.b);
+
+    for (const op of currentOps) {
+      const expected = evalNode(op, a, b);
+      const inp = tr.querySelector(`input.cell[data-order="${op.order}"]`);
+      const userVal = parseInt(inp.value);
+      if (userVal !== expected) {
+        inp.classList.add('error');
+        hasError = true;
+      } else {
+        inp.classList.add('correct');
+      }
+    }
+  }
+
+  checked = true;
+  if (hasError) {
+    showMessage('Есть ошибки. Красным отмечены неверные ответы. Нажмите «Новое задание» для продолжения.', 'error');
+    document.getElementById('check').disabled = true;
+  } else {
+    showMessage('Отлично! Все верно! ✓', 'success');
+  }
+}
+
+function showMessage(text, type) {
+  const msg = document.getElementById('message');
+  msg.textContent = text;
+  msg.className = 'message ' + type;
+}
+
+// ========== События ==========
+document.getElementById('check').addEventListener('click', check);
+document.getElementById('new-task').addEventListener('click', newTask);
+
+// Старт
+newTask();
+</script>
+</body>
+</html>
